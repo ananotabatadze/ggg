@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ვაკანსიები - კარიერა</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="8" fill="#4A90E2"/>
+                    <path d="M20 10L12 16V28H17V22H23V28H28V16L20 10Z" fill="white"/>
+                </svg>
+                <span>კარიერა</span>
+            </div>
+            <div class="nav-links">
+                <a href="jobs.html" class="nav-link active">ვაკანსიები</a>
+                <a href="favorites.html" class="nav-link">შენახული</a>
+                <a href="applications.html" class="nav-link">განაცხადები</a>
+            </div>
+            <div class="nav-user">
+                <div class="user-avatar">
+                    <span id="userInitials">JD</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">გასვლა</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="container">
+                <h1 class="hero-title">იპოვე შენი საოცნებო სამსახური </h1>
+                <p class="hero-subtitle">აღმოაჩინე შესაძლებლობები, რომლებიც შეესაბამება შენს უნარებსა და სურვილებს</p>
+
+                <!-- Search Bar -->
+                <div class="search-bar">
+                    <div class="search-input-wrapper">
+                        <svg class="search-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M9 17A8 8 0 1 0 9 1a8 8 0 0 0 0 16zM19 19l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <input type="text" id="searchInput" placeholder="ძებნა სამსახურის სახელით, საკვანძო სიტყვებით...">
+                    </div>
+                    <button class="btn btn-primary" id="searchBtn">ძებნა</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filters & Jobs Section -->
+        <section class="jobs-section">
+            <div class="container">
+                <div class="jobs-layout">
+                    <!-- Sidebar Filters -->
+                    <aside class="filters-sidebar">
+                        <div class="filters-header">
+                            <h3>ფილტრები</h3>
+                            <button class="btn-text" id="clearFilters">გასუფთავება</button>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">კატეგორია</label>
+                            <select id="categoryFilter" class="filter-select">
+                                <option value="">ყველა კატეგორია</option>
+                                <option value="Technology">ტექნოლოგია</option>
+                                <option value="Marketing">მარკეტინგი</option>
+                                <option value="Finance">ფინანსები</option>
+                                <option value="Healthcare">ჯანდაცვა</option>
+                                <option value="Design">დიზაინი</option>
+                                <option value="Sales">გაყიდვები</option>
+                                <option value="Education">განათლება</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">ადგილმდებარეობა</label>
+                            <select id="locationFilter" class="filter-select">
+                                <option value="">ნებისმიერი ადგილი</option>
+                                <option value="Remote">სახლიდან</option>
+                                <option value="San Francisco, CA">San Francisco, CA</option>
+                                <option value="Austin, TX">Austin, TX</option>
+                                <option value="Seattle, WA">Seattle, WA</option>
+                                <option value="Boston, MA">Boston, MA</option>
+                                <option value="Chicago, IL">Chicago, IL</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">ტიპი</label>
+                            <select id="jobTypeFilter" class="filter-select">
+                                <option value="">ყველა ტიპი</option>
+                                <option value="Full-time">სრული განაკვეთი</option>
+                                <option value="Part-time">ნახევარი განაკვეთი</option>
+                                <option value="Contract">კონტრაქტი</option>
+                                <option value="Remote">დისტანციური</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-group">
+                            <label class="filter-label">გამოცდილების დონე</label>
+                            <select id="experienceFilter" class="filter-select">
+                                <option value="">ყველა დონე</option>
+                                <option value="Entry">საწყისი</option>
+                                <option value="Mid">საშუალო</option>
+                                <option value="Senior">უფროსი</option>
+                            </select>
+                        </div>
+
+                        <!-- Active Filters Chips -->
+                        <div id="activeFilters" class="active-filters"></div>
+                    </aside>
+
+                    <!-- Jobs Grid -->
+                    <div class="jobs-content">
+                        <div class="jobs-header">
+                            <h2 id="jobCount">Loading jobs...</h2>
+                            <select id="sortBy" class="filter-select">
+                                <option value="recent">Most Recent</option>
+                                <option value="relevant">Most Relevant</option>
+                                <option value="salary-high">Salary: High to Low</option>
+                                <option value="salary-low">Salary: Low to High</option>
+                            </select>
+                        </div>
+
+                        <!-- Loading Skeleton -->
+                        <div id="loadingSkeleton" class="jobs-grid">
+                            <div class="job-card skeleton">
+                                <div class="skeleton-avatar"></div>
+                                <div class="skeleton-text skeleton-title"></div>
+                                <div class="skeleton-text skeleton-subtitle"></div>
+                                <div class="skeleton-text"></div>
+                            </div>
+                            <div class="job-card skeleton">
+                                <div class="skeleton-avatar"></div>
+                                <div class="skeleton-text skeleton-title"></div>
+                                <div class="skeleton-text skeleton-subtitle"></div>
+                                <div class="skeleton-text"></div>
+                            </div>
+                            <div class="job-card skeleton">
+                                <div class="skeleton-avatar"></div>
+                                <div class="skeleton-text skeleton-title"></div>
+                                <div class="skeleton-text skeleton-subtitle"></div>
+                                <div class="skeleton-text"></div>
+                            </div>
+                        </div>
+
+                        <!-- Jobs Grid (populated by JS) -->
+                        <div id="jobsGrid" class="jobs-grid" style="display: none;"></div>
+
+                        <!-- No Results -->
+                        <div id="noResults" class="no-results" style="display: none;">
+                            <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                                <circle cx="60" cy="60" r="60" fill="#F7F9FC"/>
+                                <path d="M60 40v40M40 60h40" stroke="#CBD5E0" stroke-width="4" stroke-linecap="round"/>
+                            </svg>
+                            <h3>ვაკანსიები ვერ მოიძებნა</h3>
+                            <p>სცადე ფილტრების ან საძიებო სიტყვების შეცვლა</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>კარიერა</h4>
+                    <p>იპოვე შენი საოცნებო სამსახური მარტივად</p>
+                </div>
+                <div class="footer-section">
+                    <h4>სამსახურის მაძიებლებს</h4>
+                    <a href="#">ვაკანსიები</a>
+                    <a href="#">კარიერის რჩევები</a>
+                    <a href="#">რეზიუმეს რჩევები</a>
+                </div>
+                <div class="footer-section">
+                    <h4>დამსაქმებლებს</h4>
+                    <a href="#">ვაკანსიის დამატება</a>
+                    <a href="#">ფასები</a>
+                    <a href="#">რესურსები</a>
+                </div>
+                <div class="footer-section">
+                    <h4>კომპანია</h4>
+                    <a href="#">ჩვენ შესახებ</a>
+                    <a href="#">კონტაქტი</a>
+                    <a href="#">კონფიდენციალურობა</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 კარიერა. ყველა უფლება დაცულია.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-icon"></div>
+        <div class="toast-message"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/jobs.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>

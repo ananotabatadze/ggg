@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ვაკანსიის დეტალები - JobSeeker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="8" fill="#4A90E2"/>
+                    <path d="M20 10L12 16V28H17V22H23V28H28V16L20 10Z" fill="white"/>
+                </svg>
+                <span>JobSeeker</span>
+            </div>
+            <div class="nav-links">
+                <a href="jobs.html" class="nav-link">ვაკანსიები</a>
+                <a href="favorites.html" class="nav-link">შენახული</a>
+                <a href="applications.html" class="nav-link">განაცხადები</a>
+            </div>
+            <div class="nav-user">
+                <div class="user-avatar">
+                    <span id="userInitials">JD</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">გასვლა</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="job-detail-layout">
+                <!-- Job Detail Content -->
+                <div class="job-detail-main">
+                    <!-- Loading Skeleton -->
+                    <div id="detailSkeleton" class="detail-skeleton">
+                        <div class="skeleton-text skeleton-title"></div>
+                        <div class="skeleton-text skeleton-subtitle"></div>
+                        <div class="skeleton-text"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+
+                    <!-- Job Detail Content (populated by JS) -->
+                    <div id="jobDetailContent" style="display: none;">
+                        <!-- Job Header -->
+                        <div class="job-detail-header">
+                            <button class="btn-back" onclick="window.history.back()">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                    <path d="M12 5l-5 5 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                                უკან ვაკანსიებზე
+                            </button>
+
+                            <div class="job-detail-top">
+                                <div class="job-company-logo" id="companyLogo">
+                                    <span id="companyInitial">T</span>
+                                </div>
+                                <div class="job-detail-title-section">
+                                    <h1 id="jobTitle">Loading...</h1>
+                                    <div class="job-detail-meta">
+                                        <span id="companyName">Loading...</span>
+                                        <span class="meta-divider">•</span>
+                                        <span id="jobLocation">Loading...</span>
+                                        <span class="meta-divider">•</span>
+                                        <span id="jobPosted">Loading...</span>
+                                    </div>
+                                </div>
+                                <button class="btn-favorite" id="favoriteBtn" title="შენახვა">
+                                    <svg class="heart-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <div class="job-detail-tags">
+                                <span class="job-tag" id="jobType">Full-time</span>
+                                <span class="job-tag" id="experienceLevel">Mid Level</span>
+                                <span class="job-tag job-tag-salary" id="salaryRange">$80k - $120k</span>
+                            </div>
+
+                            <button class="btn btn-primary btn-lg btn-loading" id="applyBtn">
+                                <span class="btn-text">განაცხადის გაგზავნა</span>
+                                <span class="btn-loader"></span>
+                            </button>
+                        </div>
+
+                        <!-- Job Description -->
+                        <div class="job-section">
+                            <h2>როლის შესახებ</h2>
+                            <div id="jobDescription" class="job-content"></div>
+                        </div>
+
+                        <!-- Requirements -->
+                        <div class="job-section">
+                            <h2>მოთხოვნები</h2>
+                            <ul id="jobRequirements" class="job-list"></ul>
+                        </div>
+
+                        <!-- Benefits -->
+                        <div class="job-section">
+                            <h2>შეღავათები</h2>
+                            <ul id="jobBenefits" class="job-list benefits-list"></ul>
+                        </div>
+
+                        <!-- Company Info -->
+                        <div class="job-section">
+                            <h2>კომპანიის შესახებ</h2>
+                            <div id="companyInfo" class="job-content"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <aside class="job-detail-sidebar">
+                    <div class="sidebar-card">
+                        <h3>სწრაფი განაცხადი</h3>
+                        <p>განაცხადის გაგზავნა ერთი დაწკაპუნებით</p>
+                        <button class="btn btn-primary btn-block btn-loading" id="quickApplyBtn">
+                            <span class="btn-text">სწრაფი განაცხადი</span>
+                            <span class="btn-loader"></span>
+                        </button>
+                    </div>
+
+                    <div class="sidebar-card">
+                        <h3>ვაკანსიის ინფორმაცია</h3>
+                        <div class="highlight-item">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16z" stroke="#4A90E2" stroke-width="2"/>
+                                <path d="M10 6v4l2 2" stroke="#4A90E2" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <div>
+                                <strong>გამოქვეყნდა</strong>
+                                <p id="sidebarPosted">2 დღის წინ</p>
+                            </div>
+                        </div>
+                        <div class="highlight-item">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M16 2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z" stroke="#4A90E2" stroke-width="2"/>
+                                <path d="M6 10h8M6 14h5" stroke="#4A90E2" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                            <div>
+                                <strong>განაცხადები</strong>
+                                <p id="applicationCount">45 განაცხადი</p>
+                            </div>
+                        </div>
+                        <div class="highlight-item">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M10 2L3 7v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-7-5z" stroke="#4A90E2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <div>
+                                <strong>დისტანციური მუშაობა</strong>
+                                <p id="remoteOption">ჰიბრიდული</p>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            <!-- Similar Jobs Section -->
+            <section class="similar-jobs-section">
+                <div class="section-header">
+                    <h2>მსგავსი ვაკანსიები</h2>
+                    <div class="slider-controls">
+                        <button class="slider-btn slider-prev" id="sliderPrev">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M12 15l-5-5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                        <button class="slider-btn slider-next" id="sliderNext">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                <path d="M8 5l5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="slider-container">
+                    <div class="slider-wrapper" id="similarJobsSlider">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+<!--    //http-server -p 5500 -c-1-->
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>JobSeeker</h4>
+                    <p>იპოვე შენი სამსახურის ოცნება მარტივად</p>
+                </div>
+                <div class="footer-section">
+                    <h4>სამსახურის მაძიებლებს</h4>
+                    <a href="#">ვაკანსიები</a>
+                    <a href="#">კარიერის რჩევები</a>
+                    <a href="#">რეზიუმეს რჩევები</a>
+                </div>
+                <div class="footer-section">
+                    <h4>დამსაქმებლებს</h4>
+                    <a href="#">ვაკანსიის დამატება</a>
+                    <a href="#">ფასები</a>
+                    <a href="#">რესურსები</a>
+                </div>
+                <div class="footer-section">
+                    <h4>კომპანია</h4>
+                    <a href="#">ჩვენ შესახებ</a>
+                    <a href="#">კონტაქტი</a>
+                    <a href="#">კონფიდენციალურობა</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 JobSeeker. ყველა უფლება დაცულია.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-icon"></div>
+        <div class="toast-message"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/job-detail.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>

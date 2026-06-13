@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>განაცხადები - კარიერა</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="8" fill="#4A90E2"/>
+                    <path d="M20 10L12 16V28H17V22H23V28H28V16L20 10Z" fill="white"/>
+                </svg>
+                <span>კარიერა</span>
+            </div>
+            <div class="nav-links">
+                <a href="jobs.html" class="nav-link">ვაკანსიები</a>
+                <a href="favorites.html" class="nav-link">შენახული</a>
+                <a href="applications.html" class="nav-link active">განაცხადები</a>
+            </div>
+            <div class="nav-user">
+                <div class="user-avatar">
+                    <span id="userInitials">JD</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">გასვლა</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="page-section">
+            <div class="container">
+                <div class="page-header">
+                    <h1>ჩემი განაცხადები</h1>
+                    <p>ვაკანსიებზე გაგზავნილი განაცხადების სტატუსი</p>
+                </div>
+
+                <div class="jobs-header">
+                    <h2 id="applicationCount">იტვირთება...</h2>
+                </div>
+
+                <div id="loadingSkeleton" class="applications-list">
+                    <div class="application-card skeleton">
+                        <div class="skeleton-text skeleton-title"></div>
+                        <div class="skeleton-text skeleton-subtitle"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+                    <div class="application-card skeleton">
+                        <div class="skeleton-text skeleton-title"></div>
+                        <div class="skeleton-text skeleton-subtitle"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+                </div>
+
+                <div id="applicationsList" class="applications-list" style="display: none;"></div>
+
+                <div id="noResults" class="no-results" style="display: none;">
+                    <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="60" r="60" fill="#F7F9FC"/>
+                        <rect x="35" y="30" width="50" height="60" rx="4" stroke="#CBD5E0" stroke-width="3" fill="none"/>
+                        <path d="M45 50h30M45 60h20M45 70h25" stroke="#CBD5E0" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <h3>განაცხადები ჯერ არ გაქვთ</h3>
+                    <p>იპოვეთ ვაკანსია და გაგზავნეთ განაცხადი</p>
+                    <a href="jobs.html" class="btn btn-primary" style="margin-top: 1.5rem;">ვაკანსიების ნახვა</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 კარიერა. ყველა უფლება დაცულია.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast">
+        <div class="toast-icon"></div>
+        <div class="toast-message"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/applications.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>

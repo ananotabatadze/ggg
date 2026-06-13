@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>კარიერა - იპოვე შენი საოცნებო სამსახური</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="40" height="40" rx="8" fill="#4A90E2"/>
+                        <path d="M20 10L12 16V28H17V22H23V28H28V16L20 10Z" fill="white"/>
+                    </svg>
+                    <h1>კარიერა</h1>
+                </div>
+                <p class="auth-subtitle">თქვენი კარიერის მოგზაურობა იწყება აქ</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <h2>კეთილი იყოს შენი დაბრუნება</h2>
+                <p class="form-description">შედი სისტემაში სამუშაოს ძიების გასაგრძელებლად</p>
+
+                <div class="form-group">
+                    <label for="loginEmail">ელ. ფოსტა</label>
+                    <input type="email" id="loginEmail" placeholder="თქვენი@მეილი.com" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">პაროლი</label>
+                    <input type="password" id="loginPassword" placeholder="შეიყვანეთ თქვენი პაროლი" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="rememberMe">
+                        <span class="checkmark"></span>
+                        დამიმახსოვრე
+                    </label>
+                    <a href="#" class="forgot-password">დაგავიწყდა პაროლი?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-loading">
+                    <span class="btn-text">შესვლა</span>
+                    <span class="btn-loader"></span>
+                </button>
+
+                <p class="auth-switch">
+                    არ გაქვს ანგარიში?
+                    <a href="#" id="showRegister">შექმენი ახალი</a>
+                </p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form">
+                <h2>ანგარიშის შექმნა</h2>
+                <p class="form-description">შემოგვიერთდი ათასობით სამუშაოს მაძიებელს დღესვე</p>
+
+                <div class="form-group">
+                    <label for="registerName">სახელი და გვარი</label>
+                    <input type="text" id="registerName" placeholder="გიორგი ბერიძე" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerEmail">ელ. ფოსტა</label>
+                    <input type="email" id="registerEmail" placeholder="თქვენი@მეილი.com" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="registerPassword">პაროლი</label>
+                    <input type="password" id="registerPassword" placeholder="მინიმუმ 8 სიმბოლო" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">პაროლის დადასტურება</label>
+                    <input type="password" id="confirmPassword" placeholder="შეიყვანეთ პაროლი ხელახლა" required>
+                    <span class="error-message"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-loading">
+                    <span class="btn-text">ანგარიშის შექმნა</span>
+                    <span class="btn-loader"></span>
+                </button>
+
+                <p class="auth-switch">
+                    უკვე გაქვს ანგარიში?
+                    <a href="#" id="showLogin">შესვლა</a>
+                </p>
+            </form>
+        </div>
+
+        <!-- Decorative Background -->
+        <div class="auth-background">
+            <div class="bg-shape shape-1"></div>
+            <div class="bg-shape shape-2"></div>
+            <div class="bg-shape shape-3"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <div class="toast-icon"></div>
+        <div class="toast-message"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>

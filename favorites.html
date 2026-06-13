@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>შენახული - კარიერა</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="40" height="40" rx="8" fill="#4A90E2"/>
+                    <path d="M20 10L12 16V28H17V22H23V28H28V16L20 10Z" fill="white"/>
+                </svg>
+                <span>კარიერა</span>
+            </div>
+            <div class="nav-links">
+                <a href="jobs.html" class="nav-link">ვაკანსიები</a>
+                <a href="favorites.html" class="nav-link active">შენახული</a>
+                <a href="applications.html" class="nav-link">განაცხადები</a>
+            </div>
+            <div class="nav-user">
+                <div class="user-avatar">
+                    <span id="userInitials">JD</span>
+                </div>
+                <button class="btn-logout" id="logoutBtn">გასვლა</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="page-section">
+            <div class="container">
+                <div class="page-header">
+                    <h1>შენახული ვაკანსიები</h1>
+                    <p>ვაკანსიები, რომლებიც რჩეულებში გაქვთ შენახული</p>
+                </div>
+
+                <div class="jobs-header">
+                    <h2 id="jobCount">იტვირთება...</h2>
+                </div>
+
+                <div id="loadingSkeleton" class="jobs-grid">
+                    <div class="job-card skeleton">
+                        <div class="skeleton-avatar"></div>
+                        <div class="skeleton-text skeleton-title"></div>
+                        <div class="skeleton-text skeleton-subtitle"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+                    <div class="job-card skeleton">
+                        <div class="skeleton-avatar"></div>
+                        <div class="skeleton-text skeleton-title"></div>
+                        <div class="skeleton-text skeleton-subtitle"></div>
+                        <div class="skeleton-text"></div>
+                    </div>
+                </div>
+
+                <div id="jobsGrid" class="jobs-grid" style="display: none;"></div>
+
+                <div id="noResults" class="no-results" style="display: none;">
+                    <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="60" r="60" fill="#F7F9FC"/>
+                        <path d="M60 75c-8.284 0-15-6.716-15-15 0-8.284 6.716-15 15-15 8.284 0 15 6.716 15 15 0 8.284-6.716 15-15 15z" stroke="#CBD5E0" stroke-width="3"/>
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" transform="translate(36, 38) scale(1.5)" stroke="#CBD5E0" stroke-width="2" fill="none"/>
+                    </svg>
+                    <h3>შენახული ვაკანსიები არ გაქვთ</h3>
+                    <p>დააჭირეთ გულის ხატულას ვაკანსიის ბარათზე, რომ შეინახოთ</p>
+                    <a href="jobs.html" class="btn btn-primary" style="margin-top: 1.5rem;">ვაკანსიების ნახვა</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 კარიერა. ყველა უფლება დაცულია.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div id="toast" class="toast">
+        <div class="toast-icon"></div>
+        <div class="toast-message"></div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/favorites.js"></script>
+    <script src="js/chat.js"></script>
+</body>
+</html>
