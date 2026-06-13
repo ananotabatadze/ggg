@@ -104,7 +104,39 @@ async function main() {
 
   console.log(`Connecting to ${remoteUrl}...`);
 
-  // Repo already exists on GitHub — skip API create (avoids 403 on fine-grained tokens)
+  // Verify token can write to this repo before pushing
+  const repoCheck = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}`, {
+    headers: {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'job-main-push-script'
+    }
+  });
+
+  if (repoCheck.status === 404) {
+    throw new Error(
+      `Token cannot access ${GITHUB_USER}/${REPO_NAME}.\n` +
+      'Create a classic token with "repo" scope, or a fine-grained token with access to this repo.'
+    );
+  }
+
+  if (!repoCheck.ok) {
+    const err = await repoCheck.text();
+    throw new Error(`GitHub API error (${repoCheck.status}): ${err}`);
+  }
+
+  const repoData = await repoCheck.json();
+  if (repoData.permissions && !repoData.permissions.push) {
+    throw new Error(
+      'Your token can read the repo but cannot PUSH (write).\n\n' +
+      'Fix: https://github.com/settings/tokens\n' +
+      '  Classic token → check "repo"\n' +
+      '  Fine-grained token → Repository access: ggg → Contents: Read and write'
+    );
+  }
+
+  console.log('Token OK — push access confirmed.');
+
   try {
     await git.deleteRemote({ fs, dir: REPO_DIR, remote: 'origin' });
   } catch (_) {}
@@ -112,17 +144,32 @@ async function main() {
   await git.addRemote({ fs, dir: REPO_DIR, remote: 'origin', url: remoteUrl });
 
   console.log('Pushing to GitHub...');
-  await git.push({
-    fs,
-    http,
-    dir: REPO_DIR,
-    remote: 'origin',
-    ref: 'main',
-    onAuth: () => ({
-      username: GITHUB_USER,
-      password: GITHUB_TOKEN
-    })
-  });
+  try {
+    await git.push({
+      fs,
+      http,
+      dir: REPO_DIR,
+      remote: 'origin',
+      ref: 'main',
+      onAuth: () => ({
+        username: 'x-access-token',
+        password: GITHUB_TOKEN
+      })
+    });
+  } catch (pushErr) {
+    if (String(pushErr.message).includes('403')) {
+      throw new Error(
+        'Push rejected (403). Your token needs write permission.\n\n' +
+        'Create a NEW classic token:\n' +
+        '  1. https://github.com/settings/tokens/new\n' +
+        '  2. Note: "push ggg"\n' +
+        '  3. Expiration: 30 days\n' +
+        '  4. Scopes: check "repo" (full control)\n' +
+        '  5. Generate → copy token → run push command again'
+      );
+    }
+    throw pushErr;
+  }
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
 
