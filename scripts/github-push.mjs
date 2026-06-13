@@ -104,21 +104,7 @@ async function main() {
 
   console.log(`Connecting to ${remoteUrl}...`);
 
-  const createRes = await fetch('https://api.github.com/user/repos', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      Accept: 'application/vnd.github+json',
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({ name: REPO_NAME, private: false, auto_init: false })
-  });
-
-  if (!createRes.ok && createRes.status !== 422) {
-    const err = await createRes.text();
-    throw new Error(`Failed to create repo (${createRes.status}): ${err}`);
-  }
-
+  // Repo already exists on GitHub — skip API create (avoids 403 on fine-grained tokens)
   try {
     await git.deleteRemote({ fs, dir: REPO_DIR, remote: 'origin' });
   } catch (_) {}
