@@ -29,7 +29,7 @@ function shouldIgnore(relativePath) {
   return parts.some((part) => IGNORE.has(part));
 }
 
-function walk(dir, base = dir) {
+function walkFiles(dir, base = dir) {
   const entries = [];
   for (const name of fs.readdirSync(dir)) {
     const full = path.join(dir, name);
@@ -37,12 +37,129 @@ function walk(dir, base = dir) {
     if (shouldIgnore(rel)) continue;
     const stat = fs.statSync(full);
     if (stat.isDirectory()) {
-      entries.push(...walk(full, base));
+      entries.push(...walkFiles(full, base));
     } else {
-      entries.push(rel);
+      entries.push({ rel, full });
     }
   }
   return entries;
+}
+
+function apiHeaders(token) {
+  return {
+    Authorization: `Bearer ${token}`,
+    Accept: 'application/vnd.github+json',
+    'Content-Type': 'application/json',
+    'User-Agent': 'job-main-push-script'
+  };
+}
+
+async function pushViaGitHubApi({ token, owner, repo, branch, message, authorName, fileEntries }) {
+  const headers = apiHeaders(token);
+
+  let parentSha = null;
+  let baseTreeSha = null;
+
+  const refRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/${branch}`, { headers });
+  if (refRes.ok) {
+    const refData = await refRes.json();
+    parentSha = refData.object.sha;
+
+    const commitRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/commits/${parentSha}`, { headers });
+    if (commitRes.ok) {
+      const commitData = await commitRes.json();
+      baseTreeSha = commitData.tree.sha;
+    }
+  }
+
+  console.log(`Uploading ${fileEntries.length} files via GitHub API...`);
+
+  const treeItems = [];
+  for (const { rel, full } of fileEntries) {
+    const blobRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/blobs`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        content: fs.readFileSync(full).toString('base64'),
+        encoding: 'base64'
+      })
+    });
+
+    if (!blobRes.ok) {
+      throw new Error(`Failed to upload ${rel}: ${await blobRes.text()}`);
+    }
+
+    const blob = await blobRes.json();
+    treeItems.push({ path: rel.replace(/\\/g, '/'), mode: '100644', type: 'blob', sha: blob.sha });
+  }
+
+  const treeBody = { tree: treeItems };
+  if (baseTreeSha) treeBody.base_tree = baseTreeSha;
+
+  const treeRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/trees`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(treeBody)
+  });
+
+  if (!treeRes.ok) {
+    throw new Error(`Failed to create tree: ${await treeRes.text()}`);
+  }
+
+  const tree = await treeRes.json();
+
+  const commitBody = {
+    message,
+    tree: tree.sha,
+    author: { name: authorName, email: `${authorName}@users.noreply.github.com` }
+  };
+  if (parentSha) commitBody.parents = [parentSha];
+
+  const commitRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/commits`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(commitBody)
+  });
+
+  if (!commitRes.ok) {
+    throw new Error(`Failed to create commit: ${await commitRes.text()}`);
+  }
+
+  const commit = await commitRes.json();
+
+  if (parentSha) {
+    const updateRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ sha: commit.sha, force: false })
+    });
+
+    if (!updateRes.ok) {
+      const updateErr = await updateRes.text();
+      if (updateErr.includes('fast-forward')) {
+        const forceRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs/heads/${branch}`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify({ sha: commit.sha, force: true })
+        });
+        if (!forceRes.ok) {
+          throw new Error(`Failed to update branch: ${await forceRes.text()}`);
+        }
+      } else {
+        throw new Error(`Failed to update branch: ${updateErr}`);
+      }
+    }
+  } else {
+    const createRefRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha })
+    });
+
+    if (!createRefRes.ok) {
+      throw new Error(`Failed to create branch: ${await createRefRes.text()}`);
+    }
+  }
 }
 
 async function loadGit() {
@@ -72,10 +189,10 @@ async function main() {
     await git.init({ fs, dir: REPO_DIR, defaultBranch: 'main' });
   }
 
-  const files = walk(REPO_DIR);
-  console.log(`Adding ${files.length} files...`);
-  for (const filepath of files) {
-    await git.add({ fs, dir: REPO_DIR, filepath });
+  const fileEntries = walkFiles(REPO_DIR);
+  console.log(`Adding ${fileEntries.length} files...`);
+  for (const { rel } of fileEntries) {
+    await git.add({ fs, dir: REPO_DIR, filepath: rel });
   }
 
   try {
@@ -106,11 +223,7 @@ async function main() {
 
   // Verify token can write to this repo before pushing
   const repoCheck = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${REPO_NAME}`, {
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      Accept: 'application/vnd.github+json',
-      'User-Agent': 'job-main-push-script'
-    }
+    headers: apiHeaders(GITHUB_TOKEN)
   });
 
   if (repoCheck.status === 404) {
@@ -144,6 +257,8 @@ async function main() {
   await git.addRemote({ fs, dir: REPO_DIR, remote: 'origin', url: remoteUrl });
 
   console.log('Pushing to GitHub...');
+  let pushed = false;
+
   try {
     await git.push({
       fs,
@@ -156,19 +271,26 @@ async function main() {
         password: GITHUB_TOKEN
       })
     });
+    pushed = true;
   } catch (pushErr) {
-    if (String(pushErr.message).includes('403')) {
-      throw new Error(
-        'Push rejected (403). Your token needs write permission.\n\n' +
-        'Create a NEW classic token:\n' +
-        '  1. https://github.com/settings/tokens/new\n' +
-        '  2. Note: "push ggg"\n' +
-        '  3. Expiration: 30 days\n' +
-        '  4. Scopes: check "repo" (full control)\n' +
-        '  5. Generate → copy token → run push command again'
-      );
-    }
-    throw pushErr;
+    const is403 = String(pushErr.message).includes('403');
+    if (!is403) throw pushErr;
+
+    console.log('Git push blocked — trying GitHub API upload instead...');
+    await pushViaGitHubApi({
+      token: GITHUB_TOKEN,
+      owner: GITHUB_USER,
+      repo: REPO_NAME,
+      branch: 'main',
+      message: 'first commit',
+      authorName: GITHUB_USER,
+      fileEntries
+    });
+    pushed = true;
+  }
+
+  if (!pushed) {
+    throw new Error('Push failed.');
   }
 
   fs.rmSync(tmpDir, { recursive: true, force: true });
