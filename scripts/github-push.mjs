@@ -45,18 +45,26 @@ function walk(dir, base = dir) {
   return entries;
 }
 
-async function main() {
+async function loadGit() {
   const tmpDir = path.join('/tmp', `job-main-git-${Date.now()}`);
+  const npmCache = path.join('/tmp', `npm-cache-${Date.now()}`);
   fs.mkdirSync(tmpDir, { recursive: true });
+  fs.mkdirSync(npmCache, { recursive: true });
 
   console.log('Installing isomorphic-git...');
   execSync('npm install isomorphic-git@latest --no-save --prefix ' + JSON.stringify(tmpDir), {
     stdio: 'inherit',
-    cwd: tmpDir
+    cwd: tmpDir,
+    env: { ...process.env, npm_config_cache: npmCache }
   });
 
   const git = (await import(path.join(tmpDir, 'node_modules/isomorphic-git/index.js'))).default;
   const http = (await import(path.join(tmpDir, 'node_modules/isomorphic-git/http/node/index.js'))).default;
+  return { git, http, tmpDir };
+}
+
+async function main() {
+  const { git, http, tmpDir } = await loadGit();
 
   const gitDir = path.join(REPO_DIR, '.git');
   if (!fs.existsSync(gitDir)) {
@@ -70,12 +78,19 @@ async function main() {
     await git.add({ fs, dir: REPO_DIR, filepath });
   }
 
-  await git.commit({
-    fs,
-    dir: REPO_DIR,
-    message: 'first commit',
-    author: { name: GITHUB_USER, email: `${GITHUB_USER}@users.noreply.github.com` }
-  });
+  try {
+    await git.commit({
+      fs,
+      dir: REPO_DIR,
+      message: 'first commit',
+      author: { name: GITHUB_USER, email: `${GITHUB_USER}@users.noreply.github.com` }
+    });
+  } catch (err) {
+    if (!err.message?.includes('nothing to commit')) {
+      throw err;
+    }
+    console.log('No new changes to commit.');
+  }
 
   const remoteUrl = `https://github.com/${GITHUB_USER}/${REPO_NAME}.git`;
 
